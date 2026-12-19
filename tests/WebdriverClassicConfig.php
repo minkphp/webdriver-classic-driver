@@ -37,24 +37,14 @@ class WebdriverClassicConfig extends AbstractConfig
      */
     private function getDesiredCapabilities(): array
     {
-        $error = 'The DRIVER_CAPABILITIES environment variable must contain a JSON object.';
-        $capabilities = json_decode(getenv('DRIVER_CAPABILITIES') ?: '{}', true, 512, JSON_THROW_ON_ERROR);
+        $capabilities = json_decode($this->getEnvVar('DRIVER_CAPABILITIES') ?? '{}', true, 512, JSON_THROW_ON_ERROR);
 
-        if (!is_array($capabilities)) {
-            throw new \RuntimeException($error);
+        if (!is_array($capabilities) || array_filter(array_keys($capabilities), 'is_int') !== []) {
+            throw new \RuntimeException('DRIVER_CAPABILITIES must be a JSON object with capability names as keys.');
         }
 
-        $result = [];
-
-        foreach ($capabilities as $name => $value) {
-            if (!is_string($name)) {
-                throw new \RuntimeException($error);
-            }
-
-            $result[$name] = $value;
-        }
-
-        return $result;
+        /** @var array<string, mixed> $capabilities */
+        return $capabilities;
     }
 
     public function getBrowserName(): string
