@@ -29,7 +29,22 @@ class WebdriverClassicConfig extends AbstractConfig
     {
         $seleniumHost = $this->getEnvVar('DRIVER_URL') ?? 'http://localhost:4444/wd/hub';
 
-        return new WebdriverClassicDriver($this->getBrowserName(), [], $seleniumHost);
+        return new WebdriverClassicDriver($this->getBrowserName(), $this->getDesiredCapabilities(), $seleniumHost);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function getDesiredCapabilities(): array
+    {
+        $capabilities = json_decode($this->getEnvVar('DRIVER_CAPABILITIES') ?? '{}', true, 512, JSON_THROW_ON_ERROR);
+
+        if (!is_array($capabilities) || array_filter(array_keys($capabilities), 'is_int') !== []) {
+            throw new \RuntimeException('DRIVER_CAPABILITIES must be a JSON object with capability names as keys.');
+        }
+
+        /** @var array<string, mixed> $capabilities */
+        return $capabilities;
     }
 
     public function getBrowserName(): string
